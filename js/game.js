@@ -164,8 +164,10 @@ function flyCheckpoint() {
     state.flightProgress = 1;
     state.screen = "flying";
     if (state.dronePos.initialized) {
-      // Visual feedback handled in render loop
+      spawnParticles(state.dronePos.x, state.dronePos.y, "#38bdf8", 14);
+      spawnParticles(state.dronePos.x, state.dronePos.y, "#facc15", 8);
     }
+    if (window.DroneGame.achievements) window.DroneGame.achievements.checkAchievements();
     setStatus(`Clear air — ${checkpoint.obstacle} avoided & cell collected! +${bonus} pts.${recoveredLife ? " +1 Battery Life recovered!" : ""}`);
     playTone(680, .09);
   } else {
@@ -173,6 +175,9 @@ function flyCheckpoint() {
     state.lives -= 1;
     state.energy = Math.max(0, state.energy - 15);
     state.collisionFlash = 1;
+    if (state.dronePos.initialized) {
+      spawnParticles(state.dronePos.x, state.dronePos.y, "#ff5c7a", 16);
+    }
     if (elements.lives) {
       elements.lives.classList.remove("damage-flash");
       void elements.lives.offsetWidth;
