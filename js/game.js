@@ -586,11 +586,23 @@ function render(timestamp) {
   if (state.screen === "flying" || state.screen === "impact") {
     state.flightProgress += delta * 1.3;
     state.collisionFlash = Math.max(0, state.collisionFlash - delta * 1.5);
+    if (state.screen === "impact") state.camera.shake = Math.max(state.camera.shake, state.collisionFlash * 6);
     if (state.flightProgress >= 1) advanceFlight();
   }
+  state.camera.shake = Math.max(0, state.camera.shake - delta * 18);
+  const targetCamX = state.screen === "flying" ? -state.flightProgress * 12 : 0;
+  const targetCamY = state.altitude === "high" ? 6 : state.altitude === "low" ? -6 : 0;
+  state.camera.x += (targetCamX - state.camera.x) * 0.1;
+  state.camera.y += (targetCamY - state.camera.y) * 0.1;
+  const shakeX = state.camera.shake ? (Math.random() - 0.5) * state.camera.shake : 0;
+  const shakeY = state.camera.shake ? (Math.random() - 0.5) * state.camera.shake : 0;
+
+  context.save();
+  context.translate(state.camera.x + shakeX, state.camera.y + shakeY);
   drawCity(timestamp);
   drawDeliveryTarget(canvas.clientWidth, canvas.clientHeight, timestamp);
   drawObstacle(canvas.clientWidth, canvas.clientHeight, timestamp);
+  context.restore();
   requestAnimationFrame(render);
 }
 
