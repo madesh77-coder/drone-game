@@ -396,6 +396,7 @@ function drawCity(time) {
   drawBuildingLayer(width, height, time, .15, "#10283b", 31, .48);
   drawBuildingLayer(width, height, time, .34, "#0c2133", 47, .61);
   drawBuildingLayer(width, height, time, .62, "#091a2a", 68, .75);
+  drawTrafficDrones(width, height, time);
 
   const roadY = height * .78;
   const road = context.createLinearGradient(0, roadY, 0, height);
@@ -441,6 +442,24 @@ function drawBuildingLayer(width, height, time, speed, color, seed, baseRatio) {
       }
       context.fillStyle = color;
     }
+  }
+}
+
+function drawTrafficDrones(width, height, time) {
+  const patrolCount = Math.min(4, 1 + Math.floor(state.selectedLevel / 2));
+  for (let i = 0; i < patrolCount; i += 1) {
+    const speed = 0.035 + i * 0.012;
+    const x = ((time * speed + i * 190) % (width + 60)) - 30;
+    const y = height * (0.22 + (i % 3) * 0.14) + Math.sin(time * 0.002 + i) * 6;
+    context.save();
+    context.translate(x, y);
+    context.fillStyle = "rgba(148, 163, 184, 0.55)";
+    context.fillRect(-7, -2, 14, 4);
+    context.fillStyle = i % 2 === 0 ? "#38bdf8" : "#f59e0b";
+    context.beginPath();
+    context.arc(6, 0, 1.5, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
   }
 }
 
