@@ -2,6 +2,10 @@
   const { state } = window.DroneGame;
 
   let sfxVolume = 0.25;
+  let musicVolume = 0.12;
+  let musicInterval = null;
+  const chordNotes = [220, 261.63, 329.63, 392.0];
+  let chordStep = 0;
 
   function ensureContext() {
     if (!state.audio) {
@@ -39,6 +43,38 @@
   function playCollision() { playSfx(140, 0.22, "sawtooth", 0.8); }
   function setSfxVolume(val) { sfxVolume = Math.max(0, Math.min(1, Number(val) || 0)); }
   function getSfxVolume() { return sfxVolume; }
+  function setMusicVolume(val) { musicVolume = Math.max(0, Math.min(1, Number(val) || 0)); }
+  function getMusicVolume() { return musicVolume; }
+
+  function startMusic() {
+    if (musicInterval || !state.soundEnabled) return;
+    musicInterval = setInterval(() => {
+      if (!state.soundEnabled) return;
+      const ctx = ensureContext();
+      if (!ctx) return;
+      const freq = chordNotes[chordStep % chordNotes.length];
+      chordStep += 1;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(musicVolume * 0.5, now + 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 1.9);
+    }, 2000);
+  }
+
+  function stopMusic() {
+    if (musicInterval) {
+      clearInterval(musicInterval);
+      musicInterval = null;
+    }
+  }
 
   window.DroneGame.sfx = {
     ensureContext,
@@ -47,6 +83,10 @@
     playSuccess,
     playCollision,
     setSfxVolume,
-    getSfxVolume
+    getSfxVolume,
+    setMusicVolume,
+    getMusicVolume,
+    startMusic,
+    stopMusic
   };
 })();
