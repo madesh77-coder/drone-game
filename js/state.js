@@ -77,12 +77,16 @@
         ? saved.completed.filter((number) => Number.isInteger(number) && number >= 1 && number <= 30)
         : [];
       state.bestScores = saved.bestScores && typeof saved.bestScores === "object" ? saved.bestScores : {};
+      state.collectiblesCollected = Math.max(0, Number(saved.collectiblesCollected) || 0);
+      state.achievements = Array.isArray(saved.achievements) ? saved.achievements : [];
       state.selectedLevel = Math.ceil(state.unlocked / 6);
     } catch (error) {
       console.warn("Could not load saved flight progress.", error);
       state.unlocked = 1;
       state.completed = [];
       state.bestScores = {};
+      state.collectiblesCollected = 0;
+      state.achievements = [];
     }
   }
 
@@ -91,12 +95,24 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         unlocked: state.unlocked,
         completed: state.completed,
-        bestScores: state.bestScores
+        bestScores: state.bestScores,
+        collectiblesCollected: state.collectiblesCollected,
+        achievements: state.achievements || []
       }));
     } catch (error) {
       console.warn("Could not save flight progress.", error);
       setStatus("Progress could not be saved on this device.");
     }
+  }
+
+  function resetProgress() {
+    state.unlocked = 1;
+    state.completed = [];
+    state.bestScores = {};
+    state.collectiblesCollected = 0;
+    state.achievements = [];
+    state.selectedLevel = 1;
+    saveProgress();
   }
 
   window.DroneGame = window.DroneGame || {};
@@ -107,6 +123,7 @@
     state,
     setStatus,
     loadProgress,
-    saveProgress
+    saveProgress,
+    resetProgress
   });
 })();
