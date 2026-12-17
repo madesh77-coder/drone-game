@@ -608,15 +608,27 @@ elements.sound.addEventListener("click", () => {
 window.addEventListener("resize", resizeCanvas);
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+  const key = event.key.toLowerCase();
+  if (key === "m") {
+    if (elements.sound) elements.sound.click();
+    return;
+  }
   if (event.key === "Escape") {
     if (state.screen === "playing" || state.screen === "paused") togglePause();
     return;
   }
+  if (key === "r" && (state.screen === "playing" || state.screen === "paused")) {
+    if (state.phase) startPhase(state.phase.number);
+    return;
+  }
   if (state.screen !== "playing") return;
-  if (event.key === "1" || event.key.toLowerCase() === "l" || event.key === "ArrowDown") choose("altitude", "low");
-  else if (event.key === "2" || event.key.toLowerCase() === "h" || event.key === "ArrowUp") choose("altitude", "high");
-  else if (event.key === "ArrowLeft") choose("route", "left");
-  else if (event.key === "ArrowRight") choose("route", "right");
+  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+    event.preventDefault();
+  }
+  if (event.key === "1" || key === "l" || event.key === "ArrowDown" || key === "s") choose("altitude", "low");
+  else if (event.key === "2" || key === "h" || event.key === "ArrowUp" || key === "w") choose("altitude", "high");
+  else if (event.key === "ArrowLeft" || key === "a") choose("route", "left");
+  else if (event.key === "ArrowRight" || key === "d") choose("route", "right");
   else if (event.key === "Enter" || event.key === " ") {
     event.preventDefault();
     flyCheckpoint();
