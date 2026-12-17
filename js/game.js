@@ -305,10 +305,30 @@ function togglePause() {
     elements.pause.textContent = "▶";
     elements.pause.setAttribute("aria-label", "Resume flight");
     makeOverlay("FLIGHT PAUSED", "Take a moment. Resume when you are ready.", "Holding position");
+    elements.results.innerHTML = `
+      <button class="primary-button" id="pause-resume-btn" type="button"><span>RESUME FLIGHT</span><b>▶</b></button>
+      <button class="secondary-button" id="pause-restart-btn" type="button">RESTART PHASE</button>
+      <button class="secondary-button" id="pause-menu-btn" type="button">RETURN TO MENU</button>
+    `;
+    elements.results.hidden = false;
+    $("#pause-resume-btn")?.addEventListener("click", togglePause);
+    $("#pause-restart-btn")?.addEventListener("click", setRestart);
+    $("#pause-menu-btn")?.addEventListener("click", () => {
+      state.screen = "select";
+      elements.results.hidden = true;
+      elements.pause.hidden = true;
+      elements.restart.hidden = true;
+      elements.picker.hidden = false;
+      elements.overlay.replaceChildren();
+      updatePhaseGrid();
+      updateHud();
+      setStatus("Returned to flight manifest.");
+    });
     setStatus("Flight paused. Press Escape or resume to continue.");
   } else if (state.screen === "paused") {
     state.screen = "playing";
     elements.overlay.replaceChildren();
+    elements.results.hidden = true;
     elements.controls.hidden = false;
     elements.pause.textContent = "Ⅱ";
     elements.pause.setAttribute("aria-label", "Pause flight");
