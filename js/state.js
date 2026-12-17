@@ -58,7 +58,8 @@
     audio: null,
     streak: 0,
     dronePos: { x: 0, y: 0, vx: 0, vy: 0, initialized: false },
-    camera: { x: 0, y: 0, shake: 0 }
+    camera: { x: 0, y: 0, shake: 0 },
+    collectiblesCollected: 0
   };
 
   function setStatus(message) {

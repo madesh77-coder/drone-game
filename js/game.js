@@ -147,12 +147,14 @@ function flyCheckpoint() {
   const safe = altMatch && routeMatch;
   if (safe) {
     state.streak += 1;
+    state.collectiblesCollected += 1;
     const streakBonus = state.streak > 1 ? (state.streak - 1) * 25 : 0;
-    const bonus = Math.max(80, 320 - Math.floor(state.elapsed * 2)) + streakBonus;
+    const collectibleBonus = 50;
+    const bonus = Math.max(80, 320 - Math.floor(state.elapsed * 2)) + streakBonus + collectibleBonus;
     state.score += bonus;
     state.flightProgress = 1;
     state.screen = "flying";
-    setStatus(`Clear air — ${checkpoint.obstacle} avoided. +${bonus} pts${streakBonus ? ` (${state.streak}x streak)` : ""}.`);
+    setStatus(`Clear air — ${checkpoint.obstacle} avoided & cell collected! +${bonus} pts.`);
     playTone(680, .09);
   } else {
     state.streak = 0;
@@ -573,6 +575,20 @@ function drawObstacle(width, height, time) {
   context.textAlign = "center";
   context.fillText(checkpoint.obstacle.toUpperCase(), 0, size + 17);
   context.restore();
+
+  // Draw collectible data-cell in the safe altitude lane
+  if (state.screen === "playing" && checkpoint) {
+    const cellX = width * 0.56;
+    const cellY = height * (checkpoint.altitude === "high" ? 0.38 : 0.62) + Math.sin(time * 0.005) * 4;
+    context.save();
+    context.fillStyle = "#facc15";
+    context.shadowColor = "rgba(250, 204, 21, 0.7)";
+    context.shadowBlur = 12;
+    context.beginPath();
+    context.arc(cellX, cellY, 5.5, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+  }
 
   const targetX = width * .28 + (state.screen === "flying" ? width * .26 * (1 - state.flightProgress) : 0);
   const targetY = height * .52 + (state.altitude === "high" ? -height * .12 : state.altitude === "low" ? height * .1 : 0);
