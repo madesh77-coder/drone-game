@@ -34,7 +34,8 @@
     sound: $("#sound-toggle"),
     hudAltitude: $("#hud-altitude"),
     hudRoute: $("#hud-route"),
-    hudStreak: $("#hud-streak")
+    hudStreak: $("#hud-streak"),
+    hudEnergy: $("#hud-energy")
   };
 
   const state = {
@@ -59,7 +60,8 @@
     streak: 0,
     dronePos: { x: 0, y: 0, vx: 0, vy: 0, initialized: false },
     camera: { x: 0, y: 0, shake: 0 },
-    collectiblesCollected: 0
+    collectiblesCollected: 0,
+    energy: 100
   };
 
   function setStatus(message) {

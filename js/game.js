@@ -76,6 +76,7 @@ function updateHud() {
   if (elements.hudAltitude) elements.hudAltitude.textContent = state.altitude ? state.altitude.toUpperCase() : "—";
   if (elements.hudRoute) elements.hudRoute.textContent = state.route ? state.route.toUpperCase() : "—";
   if (elements.hudStreak) elements.hudStreak.textContent = String(state.streak || 0);
+  if (elements.hudEnergy) elements.hudEnergy.textContent = `${Math.max(0, Math.round(state.energy))}%`;
 }
 
 function formatTime(seconds) {
@@ -93,6 +94,8 @@ function startPhase(number) {
   state.altitude = null;
   state.route = null;
   state.lives = phase.lives;
+  state.energy = 100;
+  state.streak = 0;
   state.elapsed = 0;
   state.flightProgress = 0;
   state.collisionFlash = 0;
@@ -148,6 +151,7 @@ function flyCheckpoint() {
   if (safe) {
     state.streak += 1;
     state.collectiblesCollected += 1;
+    state.energy = Math.min(100, state.energy - 10 + 8);
     const streakBonus = state.streak > 1 ? (state.streak - 1) * 25 : 0;
     const collectibleBonus = 50;
     const bonus = Math.max(80, 320 - Math.floor(state.elapsed * 2)) + streakBonus + collectibleBonus;
@@ -159,6 +163,7 @@ function flyCheckpoint() {
   } else {
     state.streak = 0;
     state.lives -= 1;
+    state.energy = Math.max(0, state.energy - 15);
     state.collisionFlash = 1;
     state.flightProgress = 1;
     state.screen = "impact";
