@@ -330,18 +330,38 @@ function drawCity(time) {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
   if (!width || !height) return;
+  const levelThemes = [
+    ["#10273d", "#0b2031", "#071522", "rgba(36,143,168,.2)"],
+    ["#17233f", "#111b33", "#091020", "rgba(99,102,241,.22)"],
+    ["#251e2e", "#191523", "#0e0c16", "rgba(245,158,11,.18)"],
+    ["#132238", "#0d182b", "#070e1a", "rgba(56,189,248,.22)"],
+    ["#0f292e", "#0b1e26", "#061218", "rgba(52,211,153,.22)"]
+  ];
+  const theme = levelThemes[(state.selectedLevel - 1) % levelThemes.length] || levelThemes[0];
+
   const sky = context.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, "#10273d");
-  sky.addColorStop(.58, "#0b2031");
-  sky.addColorStop(1, "#071522");
+  sky.addColorStop(0, theme[0]);
+  sky.addColorStop(.58, theme[1]);
+  sky.addColorStop(1, theme[2]);
   context.fillStyle = sky;
   context.fillRect(0, 0, width, height);
 
   const glow = context.createRadialGradient(width * .72, height * .32, 4, width * .72, height * .32, height * .7);
-  glow.addColorStop(0, "rgba(36,143,168,.2)");
+  glow.addColorStop(0, theme[3]);
   glow.addColorStop(1, "rgba(36,143,168,0)");
   context.fillStyle = glow;
   context.fillRect(0, 0, width, height);
+
+  // Subtle altitude corridor guide lines
+  context.strokeStyle = "rgba(112, 168, 255, 0.08)";
+  context.setLineDash([6, 8]);
+  context.beginPath();
+  context.moveTo(0, height * 0.4);
+  context.lineTo(width, height * 0.4);
+  context.moveTo(0, height * 0.62);
+  context.lineTo(width, height * 0.62);
+  context.stroke();
+  context.setLineDash([]);
 
   for (let i = 0; i < 50; i += 1) {
     const x = (i * 97.31 + (time * .06) % width) % width;
