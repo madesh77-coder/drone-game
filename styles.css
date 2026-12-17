@@ -275,3 +275,30 @@ kbd { margin: 0 2px; padding: 2px 4px; border: 1px solid rgba(144,173,194,.2); b
 .damage-flash {
   animation: damageFlash 0.45s ease;
 }
+
+/* Achievement Toast */
+.achievement-toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: rgba(11, 23, 42, 0.95);
+  border: 1px solid #facc15;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  color: #f8fafc;
+  display: grid;
+  gap: 0.2rem;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transform: translateY(16px);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+  z-index: 60;
+}
+.achievement-toast.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+.achievement-toast span {
+  font-size: 0.8rem;
+  color: #cbd5e1;
+}
