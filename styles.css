@@ -266,3 +266,12 @@ kbd { margin: 0 2px; padding: 2px 4px; border: 1px solid rgba(144,173,194,.2); b
   color: #e2eeff;
   font-weight: 700;
 }
+
+/* Health & Damage Feedback */
+@keyframes damageFlash {
+  0%, 100% { color: inherit; transform: scale(1); }
+  50% { color: #ff5c7a; transform: scale(1.12); }
+}
+.damage-flash {
+  animation: damageFlash 0.45s ease;
+}

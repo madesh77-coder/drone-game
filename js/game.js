@@ -152,19 +152,29 @@ function flyCheckpoint() {
     state.streak += 1;
     state.collectiblesCollected += 1;
     state.energy = Math.min(100, state.energy - 10 + 8);
+    let recoveredLife = false;
+    if (state.streak > 0 && state.streak % 3 === 0 && state.lives < state.phase.lives) {
+      state.lives += 1;
+      recoveredLife = true;
+    }
     const streakBonus = state.streak > 1 ? (state.streak - 1) * 25 : 0;
     const collectibleBonus = 50;
     const bonus = Math.max(80, 320 - Math.floor(state.elapsed * 2)) + streakBonus + collectibleBonus;
     state.score += bonus;
     state.flightProgress = 1;
     state.screen = "flying";
-    setStatus(`Clear air — ${checkpoint.obstacle} avoided & cell collected! +${bonus} pts.`);
+    setStatus(`Clear air — ${checkpoint.obstacle} avoided & cell collected! +${bonus} pts.${recoveredLife ? " +1 Battery Life recovered!" : ""}`);
     playTone(680, .09);
   } else {
     state.streak = 0;
     state.lives -= 1;
     state.energy = Math.max(0, state.energy - 15);
     state.collisionFlash = 1;
+    if (elements.lives) {
+      elements.lives.classList.remove("damage-flash");
+      void elements.lives.offsetWidth;
+      elements.lives.classList.add("damage-flash");
+    }
     state.flightProgress = 1;
     state.screen = "impact";
     const reason = !altMatch && !routeMatch ? "Altitude & route" : !altMatch ? "Altitude" : "Route";
