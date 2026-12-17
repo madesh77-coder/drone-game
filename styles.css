@@ -167,3 +167,77 @@ kbd { margin: 0 2px; padding: 2px 4px; border: 1px solid rgba(144,173,194,.2); b
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Main Menu Navigation & Modal */
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.nav-button {
+  background: rgba(15, 29, 50, 0.72);
+  border: 1px solid rgba(112, 168, 255, 0.25);
+  color: #cfe1ff;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.nav-button:hover,
+.nav-button.active {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: #38bdf8;
+  color: #ffffff;
+}
+.menu-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 10, 20, 0.78);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 50;
+}
+.menu-modal[hidden] {
+  display: none;
+}
+.menu-modal-card {
+  width: min(520px, 100%);
+  background: #0b172a;
+  border: 1px solid rgba(112, 168, 255, 0.32);
+  border-radius: 16px;
+  padding: 1.25rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  color: #e2eeff;
+}
+.menu-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+.menu-modal-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.menu-modal-body p {
+  margin: 0 0 0.75rem;
+  line-height: 1.5;
+  color: #b9cde9;
+}
+.menu-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.45rem;
+  color: #d6e6ff;
+}
+.menu-muted {
+  font-size: 0.85rem;
+  color: #8aa3c7;
+}
