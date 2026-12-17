@@ -142,20 +142,26 @@ function flyCheckpoint() {
   const checkpoint = state.phase.checkpoints[state.checkpointIndex];
   if (!checkpoint) return;
 
-  const safe = state.altitude === checkpoint.altitude && state.route === checkpoint.route;
+  const altMatch = state.altitude === checkpoint.altitude;
+  const routeMatch = state.route === checkpoint.route;
+  const safe = altMatch && routeMatch;
   if (safe) {
-    const bonus = Math.max(80, 320 - Math.floor(state.elapsed * 2));
+    state.streak += 1;
+    const streakBonus = state.streak > 1 ? (state.streak - 1) * 25 : 0;
+    const bonus = Math.max(80, 320 - Math.floor(state.elapsed * 2)) + streakBonus;
     state.score += bonus;
     state.flightProgress = 1;
     state.screen = "flying";
-    setStatus(`Clear air — ${checkpoint.obstacle} avoided. +${bonus} points.`);
+    setStatus(`Clear air — ${checkpoint.obstacle} avoided. +${bonus} pts${streakBonus ? ` (${state.streak}x streak)` : ""}.`);
     playTone(680, .09);
   } else {
+    state.streak = 0;
     state.lives -= 1;
     state.collisionFlash = 1;
     state.flightProgress = 1;
     state.screen = "impact";
-    setStatus(`Collision with ${checkpoint.obstacle}. Correct route: ${checkpoint.altitude.toUpperCase()} / ${checkpoint.route.toUpperCase()}.`);
+    const reason = !altMatch && !routeMatch ? "Altitude & route" : !altMatch ? "Altitude" : "Route";
+    setStatus(`${reason} collision with ${checkpoint.obstacle}. Safe path: ${checkpoint.altitude.toUpperCase()} / ${checkpoint.route.toUpperCase()}.`);
     playTone(150, .18);
   }
   elements.controls.hidden = true;
