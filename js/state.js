@@ -56,7 +56,8 @@
     lastFrame: 0,
     soundEnabled: false,
     audio: null,
-    streak: 0
+    streak: 0,
+    dronePos: { x: 0, y: 0, vx: 0, vy: 0, initialized: false }
   };
 
   function setStatus(message) {

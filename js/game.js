@@ -548,9 +548,21 @@ function drawObstacle(width, height, time) {
   context.fillText(checkpoint.obstacle.toUpperCase(), 0, size + 17);
   context.restore();
 
-  const droneX = width * .28 + (state.screen === "flying" ? width * .26 * (1 - state.flightProgress) : 0);
-  const droneY = height * .52 + (state.altitude === "high" ? -height * .12 : state.altitude === "low" ? height * .1 : 0);
-  drawDrone(droneX, droneY, time, Math.max(.72, width / 650));
+  const targetX = width * .28 + (state.screen === "flying" ? width * .26 * (1 - state.flightProgress) : 0);
+  const targetY = height * .52 + (state.altitude === "high" ? -height * .12 : state.altitude === "low" ? height * .1 : 0);
+  if (!state.dronePos.initialized) {
+    state.dronePos.x = targetX;
+    state.dronePos.y = targetY;
+    state.dronePos.initialized = true;
+  } else {
+    const stiffness = 0.16;
+    const damping = 0.72;
+    state.dronePos.vx = (state.dronePos.vx + (targetX - state.dronePos.x) * stiffness) * damping;
+    state.dronePos.vy = (state.dronePos.vy + (targetY - state.dronePos.y) * stiffness) * damping;
+    state.dronePos.x += state.dronePos.vx;
+    state.dronePos.y += state.dronePos.vy;
+  }
+  drawDrone(state.dronePos.x, state.dronePos.y, time, Math.max(.72, width / 650));
 
   if (state.screen === "impact" || state.collisionFlash > 0) {
     const alpha = Math.max(0, state.collisionFlash);
