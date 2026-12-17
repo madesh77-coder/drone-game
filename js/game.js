@@ -163,6 +163,9 @@ function flyCheckpoint() {
     state.score += bonus;
     state.flightProgress = 1;
     state.screen = "flying";
+    if (state.dronePos.initialized) {
+      // Visual feedback handled in render loop
+    }
     setStatus(`Clear air — ${checkpoint.obstacle} avoided & cell collected! +${bonus} pts.${recoveredLife ? " +1 Battery Life recovered!" : ""}`);
     playTone(680, .09);
   } else {
@@ -694,11 +697,48 @@ function render(timestamp) {
   const shakeX = state.camera.shake ? (Math.random() - 0.5) * state.camera.shake : 0;
   const shakeY = state.camera.shake ? (Math.random() - 0.5) * state.camera.shake : 0;
 
+  const particles = [];
+  function spawnParticles(x, y, color, count = 12) {
+    for (let i = 0; i < count; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 30 + Math.random() * 90;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: 0.5 + Math.random() * 0.35,
+        maxLife: 0.85,
+        color
+      });
+    }
+  }
+
+  function updateAndDrawParticles(delta) {
+    for (let i = particles.length - 1; i >= 0; i -= 1) {
+      const p = particles[i];
+      p.life -= delta;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * delta;
+      p.y += p.vy * delta;
+      context.save();
+      context.globalAlpha = Math.max(0, p.life / p.maxLife);
+      context.fillStyle = p.color;
+      context.beginPath();
+      context.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+  }
+
   context.save();
   context.translate(state.camera.x + shakeX, state.camera.y + shakeY);
   drawCity(timestamp);
   drawDeliveryTarget(canvas.clientWidth, canvas.clientHeight, timestamp);
   drawObstacle(canvas.clientWidth, canvas.clientHeight, timestamp);
+  updateAndDrawParticles(delta);
   context.restore();
   requestAnimationFrame(render);
 }
