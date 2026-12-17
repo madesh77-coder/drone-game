@@ -606,6 +606,36 @@ elements.sound.addEventListener("click", () => {
   elements.sound.setAttribute("aria-label", state.soundEnabled ? "Mute sound effects" : "Enable sound effects");
 });
 window.addEventListener("resize", resizeCanvas);
+
+// Mouse & Touch controls on canvas
+let touchStart = null;
+canvas.addEventListener("click", (event) => {
+  if (state.screen !== "playing") return;
+  const rect = canvas.getBoundingClientRect();
+  const relX = (event.clientX - rect.left) / rect.width;
+  const relY = (event.clientY - rect.top) / rect.height;
+  choose("altitude", relY < 0.5 ? "high" : "low");
+  choose("route", relX < 0.5 ? "left" : "right");
+});
+canvas.addEventListener("dblclick", () => {
+  if (state.screen === "playing" && state.altitude && state.route) flyCheckpoint();
+});
+canvas.addEventListener("touchstart", (event) => {
+  if (state.screen !== "playing" || !event.touches[0]) return;
+  touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
+}, { passive: true });
+canvas.addEventListener("touchend", (event) => {
+  if (state.screen !== "playing" || !touchStart || !event.changedTouches[0]) return;
+  const dx = event.changedTouches[0].clientX - touchStart.x;
+  const dy = event.changedTouches[0].clientY - touchStart.y;
+  touchStart = null;
+  if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+  if (Math.abs(dy) >= Math.abs(dx)) {
+    choose("altitude", dy < 0 ? "high" : "low");
+  } else {
+    choose("route", dx < 0 ? "left" : "right");
+  }
+}, { passive: true });
 window.addEventListener("keydown", (event) => {
   if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
   const key = event.key.toLowerCase();
