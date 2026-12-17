@@ -241,3 +241,28 @@ kbd { margin: 0 2px; padding: 2px 4px; border: 1px solid rgba(144,173,194,.2); b
   font-size: 0.85rem;
   color: #8aa3c7;
 }
+
+/* HUD Telemetry Strip */
+.hud-telemetry {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.55rem;
+}
+.telemetry-pill {
+  flex: 1 1 80px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: rgba(10, 22, 40, 0.72);
+  border: 1px solid rgba(112, 168, 255, 0.18);
+  font-size: 0.72rem;
+  color: #8aa3c7;
+  letter-spacing: 0.06em;
+}
+.telemetry-pill strong {
+  color: #e2eeff;
+  font-weight: 700;
+}

@@ -31,7 +31,10 @@
     restart: $("#restart-button"),
     announcer: $("#announcer"),
     sceneLabel: $("#scene-label"),
-    sound: $("#sound-toggle")
+    sound: $("#sound-toggle"),
+    hudAltitude: $("#hud-altitude"),
+    hudRoute: $("#hud-route"),
+    hudStreak: $("#hud-streak")
   };
 
   const state = {
@@ -52,7 +55,8 @@
     collisionFlash: 0,
     lastFrame: 0,
     soundEnabled: false,
-    audio: null
+    audio: null,
+    streak: 0
   };
 
   function setStatus(message) {

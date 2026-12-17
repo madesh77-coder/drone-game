@@ -73,6 +73,9 @@ function updateHud() {
     elements.progress.textContent = "—";
     elements.progressBar.style.width = "0%";
   }
+  if (elements.hudAltitude) elements.hudAltitude.textContent = state.altitude ? state.altitude.toUpperCase() : "—";
+  if (elements.hudRoute) elements.hudRoute.textContent = state.route ? state.route.toUpperCase() : "—";
+  if (elements.hudStreak) elements.hudStreak.textContent = String(state.streak || 0);
 }
 
 function formatTime(seconds) {
