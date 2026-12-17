@@ -660,7 +660,8 @@ function render(timestamp) {
     updateHud();
   }
   if (state.screen === "flying" || state.screen === "impact") {
-    state.flightProgress += delta * 1.3;
+    const diffMult = window.DroneGame.progression ? window.DroneGame.progression.getDifficultyMultiplier(state.selectedLevel) : 1;
+    state.flightProgress += delta * 1.3 * diffMult;
     state.collisionFlash = Math.max(0, state.collisionFlash - delta * 1.5);
     if (state.screen === "impact") state.camera.shake = Math.max(state.camera.shake, state.collisionFlash * 6);
     if (state.flightProgress >= 1) advanceFlight();

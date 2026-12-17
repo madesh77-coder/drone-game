@@ -26,8 +26,13 @@
     }
   }
 
+  function getDifficultyMultiplier(levelNumber) {
+    return 1 + (Math.max(1, levelNumber) - 1) * 0.15;
+  }
+
   window.DroneGame.progression = {
     getLevelSummary,
-    checkLevelUnlock
+    checkLevelUnlock,
+    getDifficultyMultiplier
   };
 })();
