@@ -403,8 +403,21 @@ function drawBuildingLayer(width, height, time, speed, color, seed, baseRatio) {
 
 function drawDrone(x, y, time, scale) {
   context.save();
-  context.translate(x, y + Math.sin(time * .003) * 3);
+  const hoverOffset = Math.sin(time * 0.003) * 3;
+  const tilt = state.screen === "animating" ? (state.route === "right" ? 0.08 : -0.05) : 0;
+  context.translate(x, y + hoverOffset);
+  context.rotate(tilt);
   context.scale(scale, scale);
+
+  // Subtle thruster downwash glow
+  const washGrad = context.createRadialGradient(0, 12, 2, 0, 16, 22);
+  washGrad.addColorStop(0, "rgba(69, 217, 237, 0.28)");
+  washGrad.addColorStop(1, "rgba(69, 217, 237, 0)");
+  context.fillStyle = washGrad;
+  context.beginPath();
+  context.arc(0, 14, 22, 0, Math.PI * 2);
+  context.fill();
+
   context.shadowColor = "rgba(69,217,237,.55)";
   context.shadowBlur = 18;
   context.strokeStyle = "#69d8e8";
@@ -416,19 +429,30 @@ function drawDrone(x, y, time, scale) {
   context.lineTo(26, -7);
   context.stroke();
   context.shadowBlur = 0;
-  [-25, 25].forEach((rotorX) => {
-    context.fillStyle = "#102a3b";
+
+  // Animated spinning rotors
+  const bladeSpin = Math.abs(Math.cos(time * 0.035));
+  [-25, 25].forEach((rotorX, idx) => {
+    context.fillStyle = "rgba(16, 42, 59, 0.85)";
     context.strokeStyle = "#9df2fb";
     context.lineWidth = 1.5;
     context.beginPath();
-    context.ellipse(rotorX, -9, 8, 3, 0, 0, Math.PI * 2);
+    context.ellipse(rotorX, -9, 3 + 7 * bladeSpin, 3, 0, 0, Math.PI * 2);
     context.fill();
     context.stroke();
     context.fillStyle = "#55d9e8";
     context.beginPath();
     context.arc(rotorX, -9, 2, 0, Math.PI * 2);
     context.fill();
+
+    // Navigation strobe lights
+    const strobeOn = Math.sin(time * 0.01 + idx * Math.PI) > 0.2;
+    context.fillStyle = strobeOn ? (idx === 0 ? "#ff5c7a" : "#4ade80") : "rgba(255,255,255,0.2)";
+    context.beginPath();
+    context.arc(rotorX, -5, 1.6, 0, Math.PI * 2);
+    context.fill();
   });
+
   context.fillStyle = "#d9faff";
   context.strokeStyle = "#4dcfe0";
   context.lineWidth = 1.5;
